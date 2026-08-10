@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-type Player = {
+type PlayerProfile = {
   name?: string;
   country?: string;
   flag?: string;
@@ -11,9 +11,31 @@ type Player = {
   [key: string]: unknown;
 };
 
+type PlayerStatistics = {
+  career?: {
+    wins?: number;
+    losses?: number;
+    [key: string]: unknown;
+  };
+  grandSlam?: {
+    titles?: number;
+    wins?: number;
+    losses?: number;
+    [key: string]: unknown;
+  };
+  [key: string]: unknown;
+};
+
+type PlayerResponse = {
+  profile: PlayerProfile;
+  statistics: PlayerStatistics | null;
+};
+
+type PlayerResult = PlayerResponse;
+
 export default function Home() {
   const [query, setQuery] = useState("");
-  const [players, setPlayers] = useState<Player[]>([]);
+  const [players, setPlayers] = useState<PlayerResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -50,9 +72,8 @@ export default function Home() {
   }
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#050706] text-white">
+    <main className="min-h-screen overflow-hidden bg-[#050706] text-white">
       {/* Background */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_35%,rgba(163,230,53,0.18),transparent_38%),linear-gradient(110deg,#050706_0%,#07100a_45%,#102414_100%)]" />
 
       <div className="pointer-events-none absolute right-[-180px] top-[-120px] h-[600px] w-[600px] rounded-full bg-lime-400/[0.08] blur-[140px]" />
 
@@ -60,6 +81,7 @@ export default function Home() {
 
       <div className="relative z-10">
         {/* Navigation */}
+
         <nav className="border-b border-white/10 bg-black/10 backdrop-blur-xl">
           <div className="mx-auto flex h-20 max-w-5xl items-center justify-between px-6">
             <a
@@ -76,6 +98,7 @@ export default function Home() {
         </nav>
 
         {/* Hero */}
+
         <section className="px-6 pb-20 pt-24">
           <div className="mx-auto max-w-5xl">
             <div className="mx-auto max-w-3xl text-center">
@@ -93,10 +116,11 @@ export default function Home() {
 
               <p className="mx-auto mt-6 max-w-xl text-base leading-7 text-zinc-400 md:text-lg">
                 Search professional tennis players and explore
-                their profile information.
+                their profile and career statistics.
               </p>
 
               {/* Search */}
+
               <div className="mx-auto mt-10 flex max-w-2xl gap-3">
                 <input
                   value={query}
@@ -129,75 +153,189 @@ export default function Home() {
             </div>
 
             {/* Search results */}
-            <div className="mx-auto mt-14 max-w-2xl">
+
+            <div className="mx-auto mt-14 max-w-3xl">
               {players.length === 0 ? (
                 <div className="rounded-3xl border border-white/10 bg-black/15 p-8 text-center backdrop-blur-xl">
                   <p className="text-sm text-zinc-500">
                     Search for a professional tennis player to
-                    view their profile.
+                    view their profile and statistics.
                   </p>
                 </div>
               ) : (
-                <div className="space-y-4">
-                  {players.map((player, index) => (
-                    <div
-                      key={`${player.name ?? "player"}-${index}`}
-                      className="rounded-3xl border border-white/10 bg-black/20 p-8 shadow-2xl backdrop-blur-xl"
-                    >
-                      <div className="flex items-start justify-between gap-6">
-                        <div>
-                          <p className="text-3xl font-semibold tracking-tight">
-                            {player.name ?? "Unknown player"}
-                          </p>
+                <div className="space-y-6">
+                  {players.map((player, index) => {
+                    const profile = player.profile;
+                    const statistics = player.statistics;
 
-                          <p className="mt-2 text-zinc-400">
-                            {player.flag ?? "🌍"}{" "}
-                            {player.country ?? "Unknown country"}
-                          </p>
+                    const careerWins =
+                      statistics?.career?.wins;
+
+                    const careerLosses =
+                      statistics?.career?.losses;
+
+                    const grandSlamTitles =
+                      statistics?.grandSlam?.titles ??
+                      profile.titles;
+
+                    return (
+                      <div
+                        key={`${profile.name ?? "player"}-${index}`}
+                        className="rounded-3xl border border-white/10 bg-black/20 p-8 shadow-2xl backdrop-blur-xl"
+                      >
+                        {/* Player header */}
+
+                        <div className="flex items-start justify-between gap-6">
+                          <div>
+                            <p className="text-3xl font-semibold tracking-tight">
+                              {profile.name ??
+                                "Unknown player"}
+                            </p>
+
+                            <p className="mt-2 text-zinc-400">
+                              {profile.flag ?? "🌍"}{" "}
+                              {profile.country ??
+                                "Unknown country"}
+                            </p>
+                          </div>
+
+                          <div className="rounded-full border border-lime-400/20 bg-lime-400/[0.08] px-4 py-2 text-xs font-medium text-lime-400">
+                            ATP / WTA
+                          </div>
                         </div>
 
-                        <div className="rounded-full border border-lime-400/20 bg-lime-400/[0.08] px-4 py-2 text-xs font-medium text-lime-400">
-                          ATP / WTA
+                        {/* Profile */}
+
+                        <div className="mt-8 grid gap-4 sm:grid-cols-2">
+                          <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-5">
+                            <p className="text-xs uppercase tracking-[0.18em] text-zinc-500">
+                              Ranking
+                            </p>
+
+                            <p className="mt-3 text-4xl font-semibold">
+                              {profile.ranking
+                                ? `#${profile.ranking}`
+                                : "—"}
+                            </p>
+                          </div>
+
+                          <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-5">
+                            <p className="text-xs uppercase tracking-[0.18em] text-zinc-500">
+                              Grand Slam titles
+                            </p>
+
+                            <p className="mt-3 text-4xl font-semibold">
+                              {grandSlamTitles ?? "—"}
+                            </p>
+                          </div>
+                        </div>
+
+                        {/* Career statistics */}
+
+                        <div className="mt-8">
+                          <p className="mb-4 text-xs uppercase tracking-[0.18em] text-zinc-500">
+                            Career
+                          </p>
+
+                          <div className="grid gap-4 sm:grid-cols-3">
+                            <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-5">
+                              <p className="text-xs text-zinc-500">
+                                Matches won
+                              </p>
+
+                              <p className="mt-3 text-3xl font-semibold">
+                                {careerWins ?? "—"}
+                              </p>
+                            </div>
+
+                            <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-5">
+                              <p className="text-xs text-zinc-500">
+                                Matches lost
+                              </p>
+
+                              <p className="mt-3 text-3xl font-semibold">
+                                {careerLosses ?? "—"}
+                              </p>
+                            </div>
+
+                            <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-5">
+                              <p className="text-xs text-zinc-500">
+                                Total matches
+                              </p>
+
+                              <p className="mt-3 text-3xl font-semibold">
+                                {typeof careerWins ===
+                                  "number" &&
+                                typeof careerLosses ===
+                                  "number"
+                                  ? careerWins +
+                                    careerLosses
+                                  : "—"}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Grand Slam statistics */}
+
+                        <div className="mt-8">
+                          <p className="mb-4 text-xs uppercase tracking-[0.18em] text-zinc-500">
+                            Grand Slam
+                          </p>
+
+                          <div className="grid gap-4 sm:grid-cols-3">
+                            <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-5">
+                              <p className="text-xs text-zinc-500">
+                                Titles
+                              </p>
+
+                              <p className="mt-3 text-3xl font-semibold">
+                                {statistics?.grandSlam
+                                  ?.titles ?? "—"}
+                              </p>
+                            </div>
+
+                            <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-5">
+                              <p className="text-xs text-zinc-500">
+                                Wins
+                              </p>
+
+                              <p className="mt-3 text-3xl font-semibold">
+                                {statistics?.grandSlam
+                                  ?.wins ?? "—"}
+                              </p>
+                            </div>
+
+                            <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-5">
+                              <p className="text-xs text-zinc-500">
+                                Losses
+                              </p>
+
+                              <p className="mt-3 text-3xl font-semibold">
+                                {statistics?.grandSlam
+                                  ?.losses ?? "—"}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* API status */}
+
+                        <div className="mt-6 border-t border-white/10 pt-5">
+                          <p className="text-xs text-zinc-600">
+                            Live data · Tennis API
+                          </p>
                         </div>
                       </div>
-
-                      <div className="mt-8 grid gap-4 sm:grid-cols-2">
-                        <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-5">
-                          <p className="text-xs uppercase tracking-[0.18em] text-zinc-500">
-                            Ranking
-                          </p>
-
-                          <p className="mt-3 text-4xl font-semibold">
-                            {player.ranking
-                              ? `#${player.ranking}`
-                              : "—"}
-                          </p>
-                        </div>
-
-                        <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-5">
-                          <p className="text-xs uppercase tracking-[0.18em] text-zinc-500">
-                            Grand Slam titles
-                          </p>
-
-                          <p className="mt-3 text-4xl font-semibold">
-                            {player.titles ?? "—"}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="mt-6 border-t border-white/10 pt-5">
-                        <p className="text-xs text-zinc-600">
-                          Live data · Tennis API
-                        </p>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>
 
             {/* API status */}
-            <div className="mx-auto mt-8 max-w-2xl rounded-2xl border border-amber-400/15 bg-amber-400/[0.035] p-5 backdrop-blur-xl">
+
+            <div className="mx-auto mt-8 max-w-3xl rounded-2xl border border-amber-400/15 bg-amber-400/[0.035] p-5 backdrop-blur-xl">
               <div className="flex items-start gap-3">
                 <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-amber-400" />
 
@@ -207,8 +345,8 @@ export default function Home() {
                   </p>
 
                   <p className="mt-1 text-sm leading-6 text-zinc-500">
-                    Player profiles are loaded directly from the
-                    Tennis API.
+                    Player profiles and statistics are loaded
+                    directly from the Tennis API.
                   </p>
                 </div>
               </div>
@@ -217,6 +355,7 @@ export default function Home() {
         </section>
 
         {/* Footer */}
+
         <footer className="border-t border-white/10 bg-black/10">
           <div className="mx-auto flex max-w-5xl flex-col gap-2 px-6 py-8 text-center text-xs text-zinc-600 sm:flex-row sm:items-center sm:justify-between sm:text-left">
             <span>Tennis Analytics</span>
@@ -230,3 +369,4 @@ export default function Home() {
     </main>
   );
 }
+
